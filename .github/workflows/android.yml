@@ -30,15 +30,20 @@ jobs:
         run: |
           unzip -o TesoroMonitor_Android_source_v0.1_cloudbuild.zip
           cd TesoroMonitor
-          sed -i 's/VERSION_1_8/VERSION_17/g' app/build.gradle.kts app/build.gradle 2>/dev/null || true
-          sed -i 's/jvmTarget = "1.8"/jvmTarget = "17"/g' app/build.gradle.kts app/build.gradle 2>/dev/null || true
-          sed -i "s/jvmTarget = '1.8'/jvmTarget = '17'/g" app/build.gradle.kts app/build.gradle 2>/dev/null || true
-          chmod +x ./gradlew || true
-          if [ -x "./gradlew" ]; then
-            ./gradlew assembleDebug
-          else
-            gradle assembleDebug
-          fi
+          echo "--- app/build.gradle.kts ---"
+          grep -nE "compileOptions|kotlinOptions|jvmTarget|VERSION_|toolchain" app/build.gradle.kts || true
+          python3 -c '
+          from pathlib import Path
+          import re
+          p = Path("app/build.gradle.kts")
+          text = p.read_text(encoding="utf-8")
+          text = re.sub(r"JavaVersion\.VERSION_1_[0-9]+", "JavaVersion.VERSION_17", text)
+          text = re.sub(r"jvmTarget\.set\(JvmTarget\.JVM_[0-9_]+\)", "jvmTarget.set(JvmTarget.JVM_17)", text)
+          text = re.sub(r"jvmTarget\s*=\s*\"[0-9.]+\"", "jvmTarget = \"17\"", text)
+          p.write_text(text, encoding="utf-8")
+          '
+          gradle assembleDebug --no-daemon
+          
       
       - uses: actions/upload-artifact@v4
         with:
