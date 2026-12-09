@@ -30,13 +30,16 @@ jobs:
         run: |
           unzip -o TesoroMonitor_Android_source_v0.1_cloudbuild.zip
           cd TesoroMonitor
+          sed -i 's/VERSION_1_8/VERSION_17/g' app/build.gradle.kts app/build.gradle 2>/dev/null || true
+          sed -i 's/jvmTarget = "1.8"/jvmTarget = "17"/g' app/build.gradle.kts app/build.gradle 2>/dev/null || true
+          sed -i "s/jvmTarget = '1.8'/jvmTarget = '17'/g" app/build.gradle.kts app/build.gradle 2>/dev/null || true
           chmod +x ./gradlew || true
           if [ -x "./gradlew" ]; then
             ./gradlew assembleDebug
           else
             gradle assembleDebug
           fi
-
+      
       - uses: actions/upload-artifact@v4
         with:
           name: TesoroMonitor-APK
