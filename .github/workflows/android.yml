@@ -30,20 +30,24 @@ jobs:
         run: |
           unzip -o TesoroMonitor_Android_source_v0.1_cloudbuild.zip
           cd TesoroMonitor
-          echo "--- app/build.gradle.kts ---"
-          grep -nE "compileOptions|kotlinOptions|jvmTarget|VERSION_|toolchain" app/build.gradle.kts || true
+          cat app/build.gradle.kts
           python3 -c '
           from pathlib import Path
           import re
+
           p = Path("app/build.gradle.kts")
-          text = p.read_text(encoding="utf-8")
-          text = re.sub(r"JavaVersion\.VERSION_1_[0-9]+", "JavaVersion.VERSION_17", text)
-          text = re.sub(r"jvmTarget\.set\(JvmTarget\.JVM_[0-9_]+\)", "jvmTarget.set(JvmTarget.JVM_17)", text)
-          text = re.sub(r"jvmTarget\s*=\s*\"[0-9.]+\"", "jvmTarget = \"17\"", text)
-          p.write_text(text, encoding="utf-8")
+          s = p.read_text(encoding="utf-8")
+
+          s = re.sub(r"JavaVersion\.VERSION_1_8", "JavaVersion.VERSION_17", s)
+          s = re.sub(r"JavaVersion\.VERSION_8", "JavaVersion.VERSION_17", s)
+          s = re.sub(r"\"1\.8\"", "\"17\"", s)
+          s = re.sub(r"\x271\.8\x27", "\"17\"", s)
+          s = re.sub(r"JvmTarget\.JVM_1_8", "JvmTarget.JVM_17", s)
+          s = re.sub(r"jvmToolchain\(8\)", "jvmToolchain(17)", s)
+
+          p.write_text(s, encoding="utf-8")
           '
           gradle assembleDebug --no-daemon
-          
       
       - uses: actions/upload-artifact@v4
         with:
