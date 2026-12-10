@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Tesoro Monitor</string>
+    <string name="accessibility_description">Detector de solo lectura: busca un botón grande e interactivo «Ordinaria» con el contexto «Operaciones de Intervención» y un indicador + en Chrome. No pulsa controles ni realiza operaciones.</string>
+</resources>
