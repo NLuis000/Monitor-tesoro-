@@ -22,7 +22,7 @@ class OrdinariaAccessibilityService : AccessibilityService() {
     private val fiveMinuteReminder = Runnable {
         val currentRoot = rootInActiveWindow
         val stillInIntervention = currentRoot?.let {
-            try { containsPhrase(it, "operaciones de intervención") } finally { it.recycle() }
+            try { (containsPhrase(it, "cerrar sesión") || containsPhrase(it, "operaciones de intervención")) } finally { it.recycle() }
         } ?: false
         if (stillInIntervention && !reminderSent) {
             reminderSent = true
@@ -47,13 +47,14 @@ class OrdinariaAccessibilityService : AccessibilityService() {
         val root = rootInActiveWindow ?: return
         try {
             val inIntervention = containsPhrase(root, "operaciones de intervención")
-            if (inIntervention && contextStartedAt == 0L) {
+            val loggedIn = containsPhrase(root, "cerrar sesión") || inIntervention
+            if (loggedIn && contextStartedAt == 0L) {
                 contextStartedAt = System.currentTimeMillis()
                 reminderSent = false
                 handler.removeCallbacks(fiveMinuteReminder)
                 handler.postDelayed(fiveMinuteReminder, FIVE_MINUTES)
             }
-            if (!inIntervention && contextStartedAt != 0L &&
+            if (!loggedIn && contextStartedAt != 0L &&
                 System.currentTimeMillis() - contextStartedAt > CONTEXT_GRACE) {
                 contextStartedAt = 0L
                 reminderSent = false
