@@ -19,6 +19,19 @@ class OrdinariaAccessibilityService : AccessibilityService() {
     private var contextStartedAt = 0L
     private var reminderSent = false
     private val resetAlert = Runnable { targetAlerted = false }
+    private val fiveMinuteReminder = Runnable {
+        val currentRoot = rootInActiveWindow
+        val stillInIntervention = currentRoot?.let {
+            try { containsPhrase(it, "operaciones de intervención") } finally { it.recycle() }
+        } ?: false
+        if (stillInIntervention && !reminderSent) {
+            reminderSent = true
+            notifyUser("Revisión de sesión", "Han pasado cinco minutos desde que se detectó Intervención. Revisa la sesión y ciérrala manualmente si corresponde.")
+        } else if (!stillInIntervention) {
+            contextStartedAt = 0L
+            reminderSent = false
+        }
+    }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -37,16 +50,14 @@ class OrdinariaAccessibilityService : AccessibilityService() {
             if (inIntervention && contextStartedAt == 0L) {
                 contextStartedAt = System.currentTimeMillis()
                 reminderSent = false
-            }
-            if (inIntervention && !reminderSent &&
-                System.currentTimeMillis() - contextStartedAt >= FIVE_MINUTES) {
-                reminderSent = true
-                notifyUser("Revisión de sesión", "Han pasado cinco minutos desde que se detectó Intervención. Revisa la sesión y ciérrala manualmente si corresponde.")
+                handler.removeCallbacks(fiveMinuteReminder)
+                handler.postDelayed(fiveMinuteReminder, FIVE_MINUTES)
             }
             if (!inIntervention && contextStartedAt != 0L &&
                 System.currentTimeMillis() - contextStartedAt > CONTEXT_GRACE) {
                 contextStartedAt = 0L
                 reminderSent = false
+                handler.removeCallbacks(fiveMinuteReminder)
             }
 
             val found = inIntervention && hasLargePlusOrdinaria(root)
