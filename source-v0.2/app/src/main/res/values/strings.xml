@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Tesoro Monitor</string>
+    <string name="accessibility_description">Supervisa Chrome y avisa si encuentra un botón grande Ordinaria con indicador + accesible en el contexto Operaciones de Intervención. No pulsa controles ni realiza operaciones.</string>
+</resources>
